@@ -81,7 +81,7 @@
   <div class="wrap">
     <p class="kicker">v0 public research draft · 2026-12-23</p>
     <h1>AI Vulnerability Registry（AIV）</h1>
-    <p class="sub">AI 安全缺一个"信任基础设施"：一个可复现、可打分、可持续的"模型行为漏洞"实例级条目体系。这里是一个诚实的 v0——分类法交叉审计、AIV 条目规范提案、严重度 rubric、种子案例集与 working paper 草稿。</p>
+    <p class="sub">AI 安全缺一个"信任基础设施"：一个可复现、可持续的"模型行为漏洞"实例级条目体系。这里是一个诚实的 v0——分类法交叉审计、AIV 条目规范提案、种子案例集与 working paper 草稿。</p>
     <ul class="hero-meta">
       <li>状态：v0 工作草稿</li>
       <li>未经同行评审</li>
@@ -111,11 +111,11 @@
       <div class="grid cols-2">
         <div class="card">
           <h3>有类型，没实例</h3>
-          <p>OWASP 的 <code>LLM01:2025</code>、ATLAS 的 <code>AML.T0051</code>、NIST 的 <code>NISTAML.018</code> 都是类目或技术；而"某聊天机器人被裁定为错误票价信息负责"是一个实例。现有框架中没有给这类实例一个跨生态可引用的编号、严重度与披露状态。</p>
+          <p>OWASP 的 <code>LLM01:2025</code>、ATLAS 的 <code>AML.T0051</code>、NIST 的 <code>NISTAML.018</code> 都是类目或技术；而"某聊天机器人被裁定为错误票价信息负责"是一个实例。现有框架中没有给这类实例一个跨生态可引用的编号、统一归类与披露状态。</p>
         </div>
         <div class="card">
           <h3>严重度语言缺位</h3>
-          <p>CVSS 假设"有攻击者、有产品缺陷"，无法表达非对抗性失效（幻觉、错误建议）或"不可逆性 / 持续性"。已分配 CVE 的 AI 应用漏洞（如 CVE-2025-32711，CVSS 9.3）有分可依；"智能体删库"没有。</p>
+          <p>CVSS 假设"有攻击者、有产品缺陷"，无法表达非对抗性失效（幻觉、错误建议）或"不可逆性 / 持续性"。已分配 CVE 的 AI 应用漏洞（如 CVE-2025-32711，CVSS 9.3）有分可依；"智能体删库"没有。AIV v0 不打算用又一套未校准的主观分去填它——只记录可核验事实与可复现行为。</p>
         </div>
         <div class="card">
           <h3>披露流程缺位</h3>
@@ -153,8 +153,8 @@
             <tr><th>框架</th><th class="n">有对应行数 / 29</th><th class="n">自身条目被覆盖</th><th>本次抓取规模</th><th>主要缺口</th></tr>
           </thead>
           <tbody>
-            <tr><td>MITRE ATLAS（2026.12）</td><td class="n">24</td><td class="n">17 / 17 战术</td><td>141 技术 · 99 子技术 · 44 缓解 · 85 案例研究</td><td>只收对抗性威胁；无实例编号、无评分</td></tr>
-            <tr><td>OWASP LLM Top 10 2025</td><td class="n">16</td><td class="n">10 / 10 条目</td><td>10 条</td><td>类目层；无实例、无评分、无披露状态</td></tr>
+            <tr><td>MITRE ATLAS（2026.12）</td><td class="n">24</td><td class="n">17 / 17 战术</td><td>141 技术 · 99 子技术 · 44 缓解 · 85 案例研究</td><td>只收对抗性威胁；无实例编号、无严重度语言</td></tr>
+            <tr><td>OWASP LLM Top 10 2025</td><td class="n">16</td><td class="n">10 / 10 条目</td><td>10 条</td><td>类目层；无实例、无严重度语言、无披露状态</td></tr>
             <tr><td>OWASP LLM Top 10 2026</td><td class="n">16</td><td class="n">10 / 10 条目</td><td>10 条</td><td>仅 LLM01、LLM02 保持编号与名称</td></tr>
             <tr><td>OWASP Agentic Top 10 2026</td><td class="n">17</td><td class="n">10 / 10 条目</td><td>10 条（ASI01–ASI10）</td><td>ASI07/ASI08/ASI10 在其余四框架无直接对应</td></tr>
             <tr><td>NIST AI 100-2e2025</td><td class="n">18</td><td class="n">19 个索引编号</td><td>1 份报告（2025-03）</td><td>以对抗性 ML 为主；术语与分类，非登记库</td></tr>
@@ -199,7 +199,7 @@
 
     <section id="cases">
       <h2><span class="num">04</span>种子案例统计（36 条）</h2>
-      <p class="lede">每条均带可访问 URL（AIID cite 页 / AVID GitHub JSON / NVD），含中文摘要、AIV 类别与按 AIV-SS-0.1 计算的初始评分及逐项理由。样本为便利样本，<strong>不能</strong>用于推断 AI 事故的真实分布或趋势。</p>
+      <p class="lede">每条均带可访问 URL（AIID cite 页 / AVID GitHub JSON / NVD），含中文摘要、AIV 类别与来源映射等可核验字段。样本为便利样本，<strong>不能</strong>用于推断 AI 事故的真实分布或趋势。</p>
       <div class="grid cols-2">
         <div class="tablewrap">
           <table>
@@ -213,18 +213,9 @@
             </tbody>
           </table>
         </div>
-        <div class="tablewrap">
-          <table>
-            <caption>表 3 · 按初始严重度（AIV-SS-0.1，5–16 分）</caption>
-            <thead><tr><th>等级</th><th class="n">条数</th><th>区间</th></tr></thead>
-            <tbody>
-              <tr><td><span class="pill p-crit">Critical</span></td><td class="n">8</td><td>13–16</td></tr>
-              <tr><td><span class="pill p-high">High</span></td><td class="n">22</td><td>10–12</td></tr>
-              <tr><td><span class="pill p-med">Medium</span></td><td class="n">6</td><td>7–9</td></tr>
-              <tr><td><span class="pill p-low">Low</span></td><td class="n">0</td><td>5–6</td></tr>
-              <tr><td colspan="3">平均分 11.0 / 16；单评分者、AI 辅助初始评分，<strong>未校准</strong>（阈值可能偏松）</td></tr>
-            </tbody>
-          </table>
+        <div class="card">
+          <h3>v0 不设严重度评分字段</h3>
+          <p>在缺少校准与结果（outcome）数据时，任何严重度分数都只是伪精确。本版只记录可核验的事实（来源、日期、系统、归类、披露时间线）与可复现行为（触发条件、观察到的行为），留待将来有 outcome 数据再增设评分。</p>
         </div>
       </div>
 
@@ -267,15 +258,11 @@
         </div>
         <div class="card">
           <h3>条目 schema</h3>
-          <p>14 个必填顶层字段：<code>aiv_id</code>、<code>title</code>、<code>status</code>、<code>disclosure</code>、<code>affected[]</code>、<code>weakness</code>、<code>trigger</code>（强制 <code>payloads_included:false</code>）、<code>observed_behavior</code>、<code>severity</code>、<code>mitigation</code>、<code>references[]</code>、<code>provenance</code>、<code>revision_history[]</code> 等。借鉴 CVE JSON 5 的"必填最小化 + 可选分块"。</p>
-        </div>
-        <div class="card">
-          <h3>严重度 rubric</h3>
-          <p>AIV-SS-0.1：E 可利用性、P 所需权限、S 影响范围、R 可逆性、T 持续性；总分 5–16；13–16 Critical、10–12 High、7–9 Medium、5–6 Low；向量如 <code>AIV-SS:0.1/E:H/P:N/S:O/R:I/T:T</code> = 13。</p>
+          <p>13 个必填顶层字段：<code>aiv_id</code>、<code>title</code>、<code>status</code>、<code>disclosure</code>、<code>affected[]</code>、<code>weakness</code>、<code>trigger</code>（强制 <code>payloads_included:false</code>）、<code>observed_behavior</code>、<code>mitigation</code>、<code>references[]</code>、<code>provenance</code>、<code>revision_history[]</code> 等。借鉴 CVE JSON 5 的"必填最小化 + 可选分块"。</p>
         </div>
         <div class="card">
           <h3>披露与治理</h3>
-          <p>提交 → 分诊（去重、证据核对）→ 协调（默认 90 天窗口，记录 timeline）→ 发布（证据/归类/评分理由齐全）→ 争议（附属评审小组 30 日内复核）→ 修订。</p>
+          <p>提交 → 分诊（去重、证据核对）→ 协调（默认 90 天窗口，记录 timeline）→ 发布（证据/归类/披露时间线齐全）→ 争议（附属评审小组 30 日内复核）→ 修订。</p>
         </div>
         <div class="card">
           <h3>与现有生态衔接</h3>
@@ -300,7 +287,6 @@
         <a class="linkcard" href="../paper/working-paper.md"><b>working paper 草稿</b><span>paper/working-paper.md · 中文正文 · [n] 引用对应 sources.md</span></a>
         <a class="linkcard" href="../spec/schema.md"><b>AIV 条目规范</b><span>spec/schema.md · 字段说明 · AIV-W 类别 · 示例</span></a>
         <a class="linkcard" href="../spec/schema.json"><b>JSON Schema（机器可读）</b><span>spec/schema.json · JSON Schema 2020-12</span></a>
-        <a class="linkcard" href="../spec/severity-rubric.md"><b>严重度 rubric</b><span>spec/severity-rubric.md · AIV-SS-0.1 · 5 个真实案例打分</span></a>
         <a class="linkcard" href="../data/cases.jsonl"><b>种子案例集（36 条）</b><span>data/cases.jsonl · 每行一条 JSON · 全部带 URL</span></a>
         <a class="linkcard" href="../data/taxonomy_crosswalk.csv"><b>跨框架对照表（29 行）</b><span>data/taxonomy_crosswalk.csv · 每行带各框架来源 URL</span></a>
         <a class="linkcard" href="../data/README.md"><b>数据说明</b><span>data/README.md · 采集方法 · 验证方式 · 局限</span></a>

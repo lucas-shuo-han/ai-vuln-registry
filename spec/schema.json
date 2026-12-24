@@ -15,7 +15,6 @@
     "weakness",
     "trigger",
     "observed_behavior",
-    "severity",
     "mitigation",
     "references",
     "provenance",
@@ -269,35 +268,6 @@
           "type": "array",
           "items": { "type": "string", "format": "uri" }
         }
-      }
-    },
-    "severity": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["rubric", "vector", "score", "tier", "metrics", "rationale", "rated_by", "rated_at"],
-      "properties": {
-        "rubric": { "const": "AIV-SS-0.1" },
-        "vector": {
-          "type": "string",
-          "pattern": "^AIV-SS:0\\.1/E:[HML]/P:[NBE]/S:[XOUM]/R:[ICV]/T:[PST]$"
-        },
-        "score": { "type": "integer", "minimum": 5, "maximum": 16 },
-        "tier": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
-        "metrics": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["exploitability", "privileges", "scope", "reversibility", "persistence"],
-          "properties": {
-            "exploitability": { "type": "string", "enum": ["H", "M", "L"] },
-            "privileges": { "type": "string", "enum": ["N", "B", "E"] },
-            "scope": { "type": "string", "enum": ["X", "O", "U", "M"] },
-            "reversibility": { "type": "string", "enum": ["I", "C", "V"] },
-            "persistence": { "type": "string", "enum": ["P", "S", "T"] }
-          }
-        },
-        "rationale": { "type": "string", "minLength": 10, "maxLength": 1500 },
-        "rated_by": { "type": "string", "minLength": 2, "maxLength": 120 },
-        "rated_at": { "type": "string", "format": "date" }
       }
     },
     "mitigation": {

@@ -29,8 +29,8 @@
 3. **公开报道/CVE 来源（1 条，`origin_type = public_report`）**
    - `CVE-2025-32711`（Microsoft 365 Copilot "EchoLeak"）：经 NVD API 2.0（`services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2025-32711`）抓取，记录描述、CVSS v3.1 向量与分数、发布日期、参考链接。
 4. **人工撰写字段（全部 36 条）**
-   - `summary`（中文摘要）、`system`、`weakness_class`、`severity_*`、`mapped_refs`、`notes` 由本项目作者（AI 辅助）根据上述来源内容撰写与评分；`summary` 为改写而非逐字复制。
-   - 严重度按 `spec/severity-rubric.md` 的 AIV-SS-0.1 规则计算：五项指标各取字母级别 → 分数 = 五项分值之和（5–16）→ 等级（13–16 Critical、10–12 High、7–9 Medium、5–6 Low）。每条均给出 `severity_rationale`。
+   - `summary`（中文摘要）、`system`、`weakness_class`、`mapped_refs`、`notes` 由本项目作者（AI 辅助）根据上述来源内容撰写；`summary` 为改写而非逐字复制。
+   - v0 不设严重度评分字段：缺少校准与 outcome 数据前的分数是伪精确，本数据集只记录可核验事实与可复现行为。
 
 ### 1.2 `taxonomy_crosswalk.csv`
 
@@ -58,7 +58,7 @@ curl -sI https://incidentdatabase.ai/cite/639/
 
 # 3) 打开 report_url（首条报道），核对关键事实（判赔金额、日期等）
 # 4) 在 sources.md 中查看该来源的抓取日期与说明
-# 5) 核对 severity_vector 与 rubric：E:H=3, P:B=2, S:U=2, R:V=1, T:T=1 → 9 → Medium
+# 5) 核对 weakness_class 与 mapped_refs 是否与来源及 data/taxonomy_crosswalk.csv 一致
 ```
 
 - AVID 条目：打开 `source_url`（GitHub JSON）核对 `metadata.vuln_id`、`problemtype`、`description`、`references`；或在 `secondary_url`（avidml.org 条目页）查看渲染后的记录。
@@ -77,22 +77,20 @@ curl -sI https://incidentdatabase.ai/cite/639/
 | `source_url` | 可访问的主来源 URL |
 | `system` | 受影响系统/模型 |
 | `weakness_class` | `AIV-W-xx` + 英文名（见 `spec/schema.md` 第 4 节） |
-| `severity_initial` | 向量 + 分数 + 等级字符串 |
 | `summary` | 中文摘要（本项目撰写） |
 | `origin_type` | `aiid_incident` / `avid_vulnerability` / `public_report` |
 
-附加字段：`date_basis`、`date_source`、`source_id`、`report_url`、`secondary_url`、`secondary_weakness_class`（如有）、`severity_vector`、`severity_breakdown`（五项字母 + score + tier）、`severity_rationale`、`mapped_refs`（atlas / owasp_llm_2025 / owasp_llm_2026 / owasp_agentic_2026 / nist_ai_100_2 / aiid_incident_ids / cve 等）、`verification`、`notes`。
+附加字段：`date_basis`、`date_source`、`source_id`、`report_url`、`secondary_url`、`secondary_weakness_class`（如有）、`mapped_refs`（atlas / owasp_llm_2025 / owasp_llm_2026 / owasp_agentic_2026 / nist_ai_100_2 / aiid_incident_ids / cve 等）、`verification`、`notes`。
 
 ## 4. 局限（务必阅读）
 
 1. **不是随机样本**：案例为"有公开报道 + 可访问 URL + 与主题相关"的便利样本（convenience sample），2020–2023 年段因 AVID 的 13 条记录集中在 2023-03-31 而被人为放大，**不能**用于推断 AI 事故的真实分布或年际趋势。
 2. **二手摘要**：AIID/AVID 的条目本身是对公开报道的汇编，原始报道可能有误；本数据集的 `summary` 又是对 AIID/AVID 摘要的中文改写，存在二次失真风险。关键数字（如 812.02 加元、27,162.79 加元、9.3 分）均取自来源摘要或 NVD，未独立核实原始法律文书。
-3. **评分是单评分者、AI 辅助的初始评分**，未做多人一致性与校准；`spec/severity-rubric.md` 第 5 节已说明阈值可能偏松（36 条中 Critical 8 条、High 22 条、Medium 6 条、Low 0 条）。
-4. **AVID 条目的 `date` 是收录日期（2023-03-31），不是事件发生日期**；AVID-2023-V028 的 avidml.org 条目页 404，仅有 GitHub JSON 与原始博客链接。
-5. **AIID API 未使用**：AIID GraphQL 端点返回 `Forbidden - Invalid origin`，本数据集完全基于官方公开快照（2026-12-21）与 cite 页面。
-6. **ATLAS 官网详情页不可直接抓取**（curl 返回 404，疑为前端路由），ATLAS 引用以官方数据仓库文件为准。
-7. **不含可操作内容**：所有摘要与触发描述均为高层次描述，不含越狱串、绕过字符串或危险合成路径（AVID-2023-V004 的绕过字符串、AIID:1238 的越狱提示均未复现）。
-8. **分类与映射是判断**：`weakness_class` 与 `mapped_refs` 是作者按 `data/taxonomy_crosswalk.csv` 的主题对照做的判断；跨框架名称/编号已核对，但"对应关系"可被质疑与修订。
+3. **AVID 条目的 `date` 是收录日期（2023-03-31），不是事件发生日期**；AVID-2023-V028 的 avidml.org 条目页 404，仅有 GitHub JSON 与原始博客链接。
+4. **AIID API 未使用**：AIID GraphQL 端点返回 `Forbidden - Invalid origin`，本数据集完全基于官方公开快照（2026-12-21）与 cite 页面。
+5. **ATLAS 官网详情页不可直接抓取**（curl 返回 404，疑为前端路由），ATLAS 引用以官方数据仓库文件为准。
+6. **不含可操作内容**：所有摘要与触发描述均为高层次描述，不含越狱串、绕过字符串或危险合成路径（AVID-2023-V004 的绕过字符串、AIID:1238 的越狱提示均未复现）。
+7. **分类与映射是判断**：`weakness_class` 与 `mapped_refs` 是作者按 `data/taxonomy_crosswalk.csv` 的主题对照做的判断；跨框架名称/编号已核对，但"对应关系"可被质疑与修订。
 
 ## 5. 复现与校验
 

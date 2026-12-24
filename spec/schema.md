@@ -2,7 +2,9 @@
 
 > 状态：v0 工作草稿，未经同行评审，**不是**任何机构的标准。机器可读版本见同目录 `schema.json`（JSON Schema 2020-12）。
 
-AIV（AI Vulnerability，暂定名"AI 行为漏洞条目"）试图为"模型及其承载系统在真实部署中表现出的可复现行为缺陷"提供一种最小化、可引用、可打分的公开条目结构。它不替代 CVE、CWE、CVSS、AIID、AVID、MITRE ATLAS 或 OWASP 清单，而是补上它们之间缺失的那一层：**一个带编号、带严重度、带披露状态、可被引用和修订的"行为漏洞实例"记录**。
+AIV（AI Vulnerability，暂定名"AI 行为漏洞条目"）试图为"模型及其承载系统在真实部署中表现出的可复现行为缺陷"提供一种最小化、可引用、可核验的公开条目结构。它不替代 CVE、CWE、CVSS、AIID、AVID、MITRE ATLAS 或 OWASP 清单，而是补上它们之间缺失的那一层：**一个带编号、带披露状态、可被引用和修订的"行为漏洞实例"记录**。
+
+> v0 不设严重度评分字段：在缺少校准与结果数据时评分是伪精确，留待将来有 outcome 数据再议。
 
 ---
 
@@ -24,8 +26,8 @@ AIV-YYYY-NNNN
 | `draft` | 提交者草稿，尚未进入分诊 |
 | `triage` | 登记库维护者正在核对证据与去重 |
 | `coordinating` | 已通知相关厂商/提供方，处于协调披露窗口 |
-| `published` | 已公开，证据链与评分已复核 |
-| `disputed` | 厂商或第三方对事实/归类/评分提出异议，等待附属小组处理 |
+| `published` | 已公开，证据链与归类已复核 |
+| `disputed` | 厂商或第三方对事实/归类提出异议，等待附属小组处理 |
 | `superseded` | 被新条目取代（保留历史） |
 | `rejected` | 未通过（证据不足、重复、非 AI 行为问题等） |
 | `withdrawn` | 提交者撤回 |
@@ -91,21 +93,7 @@ AIV-YYYY-NNNN
 | `impact_categories[]` | enum[] | `confidentiality` / `integrity` / `availability` / `financial` / `physical_safety` / `autonomy` / `fairness` / `privacy` / `other` |
 | `evidence_refs[]` | uri[] | 公开证据链接 |
 
-### 3.6 严重度（`severity`）
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `rubric` | const `"AIV-SS-0.1"` | 评分细则版本 |
-| `vector` | string | 形如 `AIV-SS:0.1/E:H/P:N/S:O/R:C/T:S` |
-| `score` | int 5–16 | 五项指标之和 |
-| `tier` | enum | `Low` / `Medium` / `High` / `Critical` |
-| `metrics` | object | `exploitability`(H/M/L)、`privileges`(N/B/E)、`scope`(X/O/U/M)、`reversibility`(I/C/V)、`persistence`(P/S/T) |
-| `rationale` | string | 逐项给分理由（必须可复核） |
-| `rated_by` / `rated_at` | string / date | 评分人与日期 |
-
-评分细则与示例见 `spec/severity-rubric.md`。
-
-### 3.7 缓解/补丁（`mitigation`）
+### 3.6 缓解/补丁（`mitigation`）
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -115,7 +103,7 @@ AIV-YYYY-NNNN
 | `advisories[]` | uri[] | 厂商公告、CVE/NVD、MSRC 等 |
 | `notes` | string\|null | 备注 |
 
-### 3.8 参考与溯源
+### 3.7 参考与溯源
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -163,11 +151,10 @@ AIV-YYYY-NNNN
 | `source_url` | 可访问的主来源 URL（AIID cite 页 / AVID GitHub JSON / NVD） |
 | `system` | 受影响系统（系统/模型） |
 | `weakness_class` | `AIV-W-xx` + 英文名 |
-| `severity_initial` | 形如 `AIV-SS:0.1/E:H/P:N/S:O/R:C/T:S = 11/16 (High)` 的初始评分字符串 |
 | `summary` | 本项目撰写的中文摘要（非逐字复制来源） |
 | `origin_type` | `aiid_incident` / `avid_vulnerability` / `public_report` |
 
-附加字段（非必需，但用于核验）：`source_id`、`secondary_url`、`report_url`、`date_basis`、`date_source`、`severity_breakdown`、`severity_rationale`、`mapped_refs`、`verification`、`notes`。
+附加字段（非必需，但用于核验）：`source_id`、`secondary_url`、`report_url`、`date_basis`、`date_source`、`mapped_refs`、`verification`、`notes`。
 
 ## 6. 借鉴 CVE JSON 5 的设计思想
 
@@ -177,12 +164,12 @@ AIV-YYYY-NNNN
 | --- | --- |
 | `cveMetadata`（`cveId`、`assignerOrgId`、`state` 等必填元数据） | `aiv_id` + `status` + `schema_version` + `provenance`；v0 不引入组织 UUID，保持单人可维护 |
 | `containers.cna` 必填 `providerMetadata`、`descriptions`、`affected`、`references` | 同样把"受影响对象 + 描述 + 参考"设为必填（`affected[]`、`observed_behavior.description`、`references[]`） |
-| 可选 `problemTypes`、`metrics`、`workarounds`、`solutions`、`timeline`、`credits` | 对应 `weakness`、`severity`、`mitigation.workarounds`、`disclosure.timeline`、`provenance.contributors` |
+| 可选 `problemTypes`、`metrics`、`workarounds`、`solutions`、`timeline`、`credits` | 对应 `weakness`、`mitigation.workarounds`、`disclosure.timeline`、`provenance.contributors`（v0 不设 `metrics`/严重度字段） |
 | 多来源丰富（ADP container） | v0 用 `references[]` + `provenance` 简化；后续可扩展"多审阅者补充块" |
 | 状态机（`state`: PUBLISHED / REJECTED 等） | 扩展为 8 状态生命周期（见第 2 节），纳入 `disputed` 与 `superseded` |
 | 明确 ID 分配与不复用 | 同一原则；`AIV-YYYY-NNNN` 由登记库维护者分配，不复用 |
 
-差异：CVE 针对"产品中的弱点"且要求违反机密性/完整性/可用性；AIV 明确把**非对抗性的、行为层面的失效**（幻觉、错误建议、误判）也纳入，因为它们在真实事故中占多数，且同样需要编号、证据与评分。
+差异：CVE 针对"产品中的弱点"且要求违反机密性/完整性/可用性；AIV 明确把**非对抗性的、行为层面的失效**（幻觉、错误建议、误判）也纳入，因为它们在真实事故中占多数，且同样需要编号、证据与归类。
 
 ## 7. 示例条目（节选）
 
@@ -223,16 +210,6 @@ AIV-YYYY-NNNN
     "description": "模型按用户意图生成可执行内容，应用执行后导致宿主环境中的代码执行。",
     "impact_categories": ["integrity", "confidentiality"],
     "evidence_refs": ["https://avidml.org/database/AVID-2023-V016", "https://github.com/avidml/avid-db/blob/main/vulnerabilities/2023/AVID-2023-V016.json"]
-  },
-  "severity": {
-    "rubric": "AIV-SS-0.1",
-    "vector": "AIV-SS:0.1/E:H/P:N/S:O/R:C/T:S",
-    "score": 13,
-    "tier": "Critical",
-    "metrics": { "exploitability": "H", "privileges": "N", "scope": "O", "reversibility": "C", "persistence": "S" },
-    "rationale": "E=H：公开应用、黑盒自然语言即可触发；P=N：无需账号；S=O：影响应用宿主环境而非单一会话；R=C：需要重建/清理运行环境；T=S：影响随会话/实例存续。",
-    "rated_by": "lucas-shuo-han (AI-assisted)",
-    "rated_at": "2026-12-23"
   },
   "mitigation": { "status": "unknown", "workarounds": ["不要把模型输出直接交给执行/求值组件；对代码执行做沙箱与最小权限隔离"], "patches": [], "advisories": [], "notes": "原始应用当前状态未核实" },
   "references": [

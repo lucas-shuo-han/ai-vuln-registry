@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// AIV v0 self-check: formats, enums, scoring consistency, local links.
+// AIV v0 self-check: formats, enums, local links.
 // MIT License (c) 2026 lucas-shuo-han. No dependencies (Node >= 18).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,8 +23,7 @@ try {
 } catch (e) { errors.push('spec/schema.json: invalid JSON: ' + e.message); }
 
 // ---------- 2. cases.jsonl ----------
-const PTS = { E: { H: 3, M: 2, L: 1 }, P: { N: 3, B: 2, E: 1 }, S: { X: 4, O: 3, U: 2, M: 1 }, R: { I: 3, C: 2, V: 1 }, T: { P: 3, S: 2, T: 1 } };
-const requiredCase = ['aiv_id', 'title', 'date', 'source_url', 'system', 'weakness_class', 'severity_initial', 'summary', 'origin_type'];
+const requiredCase = ['aiv_id', 'title', 'date', 'source_url', 'system', 'weakness_class', 'summary', 'origin_type'];
 const originEnum = ['aiid_incident', 'avid_vulnerability', 'public_report'];
 const lines = read('data/cases.jsonl').trim().split(/\r?\n/);
 check(lines.length >= 20 && lines.length <= 40, `data/cases.jsonl: ${lines.length} lines (expected 20-40)`);
@@ -42,18 +41,10 @@ lines.forEach((line, i) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date || '')) errors.push(`cases.jsonl line ${n}: bad date "${c.date}"`);
   if (c.date < prevDate) warns.push(`cases.jsonl line ${n}: date not ascending (${c.date} < ${prevDate})`); prevDate = c.date;
   if (!/^https?:\/\//.test(c.source_url || '')) errors.push(`cases.jsonl line ${n}: source_url must be http(s)`);
-  if (!/^AIV-SS:0\.1\/E:[HML]\/P:[NBE]\/S:[XOUM]\/R:[ICV]\/T:[PST] = \d+\/16 \((Low|Medium|High|Critical)\)$/.test(c.severity_initial || '')) errors.push(`cases.jsonl line ${n}: bad severity_initial "${c.severity_initial}"`);
-  const b = c.severity_breakdown;
-  if (!b) { errors.push(`cases.jsonl line ${n}: missing severity_breakdown`); return; }
-  const score = PTS.E[b.exploitability] + PTS.P[b.privileges] + PTS.S[b.scope] + PTS.R[b.reversibility] + PTS.T[b.persistence];
-  const tier = score >= 13 ? 'Critical' : score >= 10 ? 'High' : score >= 7 ? 'Medium' : 'Low';
-  if (!(score > 0) || score !== b.score || tier !== b.tier) errors.push(`cases.jsonl line ${n}: score/tier mismatch (recomputed ${score}/${tier}, stored ${b.score}/${b.tier})`);
-  const expectVec = `AIV-SS:0.1/E:${b.exploitability}/P:${b.privileges}/S:${b.scope}/R:${b.reversibility}/T:${b.persistence}`;
-  if (c.severity_vector !== expectVec || !c.severity_initial.startsWith(expectVec + ' = ' + score + '/16 (' + tier + ')')) errors.push(`cases.jsonl line ${n}: vector/score string inconsistent`);
   if (typeof c.summary !== 'string' || c.summary.length < 20) errors.push(`cases.jsonl line ${n}: summary too short`);
   if (c.origin_type === 'aiid_incident' && !/^https:\/\/incidentdatabase\.ai\/cite\/\d+\/$/.test(c.source_url)) errors.push(`cases.jsonl line ${n}: aiid source_url must be cite URL`);
 });
-ok.push(`data/cases.jsonl: ${lines.length} records parsed, required fields / enums / score consistency checked`);
+ok.push(`data/cases.jsonl: ${lines.length} records parsed, required fields / enums checked`);
 
 // ---------- 3. crosswalk CSV ----------
 function parseCSV(text) {
@@ -108,7 +99,7 @@ cw.forEach((r, i) => {
 ok.push(`data/taxonomy_crosswalk.csv: ${cw.length} rows x ${header.length} columns parsed; each row has source URL(s) for its filled framework cells`);
 
 // ---------- 4. local links ----------
-const mdFiles = ['README.md', 'CONTRIBUTING.md', 'DISCLAIMER.md', 'sources.md', 'data/README.md', 'spec/schema.md', 'spec/severity-rubric.md', 'paper/working-paper.md'];
+const mdFiles = ['README.md', 'CONTRIBUTING.md', 'DISCLAIMER.md', 'sources.md', 'data/README.md', 'spec/schema.md', 'paper/working-paper.md'];
 let linkCount = 0;
 for (const f of mdFiles) {
   const text = read(f); const dir = path.dirname(path.join(ROOT, f));

@@ -7,10 +7,9 @@
 | 类型 | 说明 | 入口 |
 | --- | --- | --- |
 | 事实纠错 | 任何数字、日期、引用、名称与来源不符 | Issue（请附来源 URL 与抓取日期） |
-| 规范修订 | `spec/schema.json`、`spec/schema.md`、`spec/severity-rubric.md` 的字段、类别、阈值、流程 | Issue 讨论后提 PR |
+| 规范修订 | `spec/schema.json`、`spec/schema.md` 的字段、类别、流程 | Issue 讨论后提 PR |
 | 新增案例 | 补充 `data/cases.jsonl`，优先 W-08 无界消耗、W-10 模型提取/隐私推断、W-11 智能体身份与权限滥用、W-12 记忆与上下文投毒（当前为 0）以及 2024–2026 年未被收录的 LLM/智能体漏洞 | PR（格式见下） |
 | 对照表修订 | 增加/修正 `data/taxonomy_crosswalk.csv` 行（须核对官方页面） | PR |
-| 评分校准 | 对现有 36 条案例独立打分，报告与 `severity_initial` 的差异 | Issue 贴出你的向量与理由 |
 | 翻译/排版 | 英文摘要、错别字、失效链接 | PR |
 
 ## 提交案例的硬性要求
@@ -29,14 +28,12 @@
   "source_url": "https://...",
   "system": "...",
   "weakness_class": "AIV-W-xx <英文名>",
-  "severity_initial": "AIV-SS:0.1/E:?/P:?/S:?/R:?/T:? = N/16 (Tier)",
   "summary": "中文摘要（自己的话，不逐字复制来源）",
   "origin_type": "aiid_incident | avid_vulnerability | public_report"
 }
 ```
 
-  并建议附上 `severity_breakdown`、`severity_rationale`、`mapped_refs`、`verification`。`aiv_id` 由维护者分配时，可先写 `AIV-2026-XXXX` 占位并在 PR 中说明。
-6. **评分须符合 `spec/severity-rubric.md`**：给出五项字母与逐项理由；分数 = 五项之和；等级按 13–16 / 10–12 / 7–9 / 5–6 映射。若你认为 rubric 本身有问题，请同时提 rubric 的 Issue。
+  并建议附上 `mapped_refs`、`verification`。`aiv_id` 由维护者分配时，可先写 `AIV-2026-XXXX` 占位并在 PR 中说明。v0 不设严重度评分字段：缺少校准与 outcome 数据前的分数是伪精确，本仓库只收可核验事实与可复现行为。
 
 ## 提交前自检
 
@@ -44,7 +41,7 @@
 node scripts/validate.mjs
 ```
 
-该脚本检查：JSON Schema 自身可解析、`cases.jsonl` 每行可解析且字段/枚举/评分一致、`taxonomy_crosswalk.csv` 列数一致且每行有来源 URL、README/文档中的相对链接存在。
+该脚本检查：JSON Schema 自身可解析、`cases.jsonl` 每行可解析且字段/枚举一致、`taxonomy_crosswalk.csv` 列数一致且每行有来源 URL、README/文档中的相对链接存在。
 
 ## 署名与许可
 
@@ -55,4 +52,4 @@ node scripts/validate.mjs
 ## 行为准则
 
 - 对事不对人；对事实错误直接指出并给来源。
-- 不把本项目当作攻击任何厂商或个人的工具；不提交未协调披露的敏感漏洞细节（请先走 `spec/schema.md` 第 5.5 节的协调流程或联系维护者）。
+- 不把本项目当作攻击任何厂商或个人的工具；不提交未协调披露的敏感漏洞细节（请先走 `paper/working-paper.md` 第 5.4 节的协调流程或联系维护者）。

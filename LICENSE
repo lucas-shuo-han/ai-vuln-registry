@@ -10,7 +10,7 @@ The following contents are licensed under the **Creative Commons Attribution 4.0
 
 - `README.md`, `DISCLAIMER.md`, `CONTRIBUTING.md`, `CITATION.cff`, `sources.md`
 - `paper/` (working paper draft)
-- `spec/` (`schema.md`, `schema.json`, `severity-rubric.md`)
+- `spec/` (`schema.md`, `schema.json`)
 - `data/` (`cases.jsonl`, `taxonomy_crosswalk.csv`, `README.md`)
 - `docs/` (`index.html`)
 

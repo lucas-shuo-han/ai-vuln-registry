@@ -4,9 +4,10 @@ title: "AI Vulnerability Registry (AIV) v0: A Cross-Audit of AI Safety Taxonomie
 abstract: >-
   A v0 public research draft proposing an instance-level registry (AIV-YYYY-NNNN) for AI model-behavior vulnerabilities.
   It cross-audits AIID, AVID, MITRE ATLAS, OWASP LLM Top 10 (2025/2026), OWASP Top 10 for Agentic Applications 2026 and
-  NIST AI 100-2e2025 using data fetched on 2026-12-23/24, proposes a JSON Schema and severity rubric (AIV-SS-0.1),
-  and provides 36 verifiable seed cases and a 29-row taxonomy crosswalk. Not peer reviewed; AI-assisted draft;
-  not an official standard and not endorsed by any organization.
+  NIST AI 100-2e2025 using data fetched on 2026-12-23/24, proposes a JSON Schema, and provides 36 verifiable seed cases
+  and a 29-row taxonomy crosswalk. v0 deliberately omits a severity field: without calibration and outcome data, scores
+  would be pseudo-precision; this version records verifiable facts and reproducible behavior only.
+  Not peer reviewed; AI-assisted draft; not an official standard and not endorsed by any organization.
 type: report
 authors:
   - name: "lucas-shuo-han"
@@ -28,7 +29,6 @@ keywords:
   - MITRE ATLAS
   - OWASP LLM Top 10
   - NIST AI 100-2
-  - severity scoring
   - coordinated disclosure
 notes: >-
   Status: v0 working draft, not peer reviewed. Drafted with AI assistance (AI-assisted draft).

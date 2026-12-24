@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use or cite this draft, please cite it as below. It is a v0 working draft, not peer reviewed, and was drafted with AI assistance."
+title: "AI Vulnerability Registry (AIV) v0: A Cross-Audit of AI Safety Taxonomies and a v0 Specification Proposal for an AI Vulnerability Registry"
+abstract: >-
+  A v0 public research draft proposing an instance-level registry (AIV-YYYY-NNNN) for AI model-behavior vulnerabilities.
+  It cross-audits AIID, AVID, MITRE ATLAS, OWASP LLM Top 10 (2025/2026), OWASP Top 10 for Agentic Applications 2026 and
+  NIST AI 100-2e2025 using data fetched on 2026-12-23/24, proposes a JSON Schema and severity rubric (AIV-SS-0.1),
+  and provides 36 verifiable seed cases and a 29-row taxonomy crosswalk. Not peer reviewed; AI-assisted draft;
+  not an official standard and not endorsed by any organization.
+type: report
+authors:
+  - name: "lucas-shuo-han"
+    alias: "lucas-shuo-han"
+    website: "https://github.com/lucas-shuo-han"
+version: "0.1.0"
+date-released: "2026-12-23"
+license: "CC-BY-4.0"
+repository-code: "https://github.com/lucas-shuo-han/ai-vuln-registry"
+url: "https://lucas-shuo-han.github.io/ai-vuln-registry/"
+keywords:
+  - AI safety
+  - vulnerability registry
+  - CVE
+  - CWE
+  - CVSS
+  - AI Incident Database
+  - AI Vulnerability Database
+  - MITRE ATLAS
+  - OWASP LLM Top 10
+  - NIST AI 100-2
+  - severity scoring
+  - coordinated disclosure
+notes: >-
+  Status: v0 working draft, not peer reviewed. Drafted with AI assistance (AI-assisted draft).
+  Text and data are licensed CC-BY-4.0; scripts under scripts/ are licensed MIT.
+  Not an official standard; does not represent any organization; may contain errors.
+  All numeric claims are sourced in sources.md with access dates; unverifiable items are marked as pending verification.

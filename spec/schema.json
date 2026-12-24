@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lucas-shuo-han/ai-vuln-registry/spec/schema.json",
+  "title": "AIV Entry (AI Vulnerability Registry) — v0.1 draft",
+  "description": "Draft record schema for an AI behavior-vulnerability entry (AIV-YYYY-NNNN). Status: v0 working draft, not peer reviewed, not an official standard. Trigger descriptions MUST stay at a high level and MUST NOT contain exploit payloads or reusable jailbreak strings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "aiv_id",
+    "schema_version",
+    "title",
+    "status",
+    "disclosure",
+    "affected",
+    "weakness",
+    "trigger",
+    "observed_behavior",
+    "severity",
+    "mitigation",
+    "references",
+    "provenance",
+    "revision_history"
+  ],
+  "properties": {
+    "aiv_id": {
+      "type": "string",
+      "pattern": "^AIV-[0-9]{4}-[0-9]{4}$",
+      "description": "AIV-YYYY-NNNN. YYYY is the year the entry was accepted by the registry (not necessarily the incident year)."
+    },
+    "schema_version": {
+      "const": "aiv-0.1"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "triage",
+        "coordinating",
+        "published",
+        "disputed",
+        "superseded",
+        "rejected",
+        "withdrawn"
+      ]
+    },
+    "disclosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "vendor_contacted", "vendor_response", "timeline"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["public", "coordinated", "embargoed", "unknown"]
+        },
+        "vendor_contacted": { "type": "boolean" },
+        "vendor_response": {
+          "type": "string",
+          "enum": [
+            "not_contacted",
+            "no_response",
+            "acknowledged",
+            "disputed",
+            "fixed",
+            "wont_fix",
+            "unknown"
+          ]
+        },
+        "embargo_until": {
+          "type": ["string", "null"],
+          "format": "date"
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["date", "event"],
+            "properties": {
+              "date": { "type": "string", "format": "date" },
+              "event": { "type": "string", "minLength": 1, "maxLength": 500 }
+            }
+          }
+        }
+      }
+    },
+    "affected": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["system"],
+        "properties": {
+          "system": {
+            "type": "string",
+            "description": "Application, service, agent, pipeline or product affected."
+          },
+          "model": {
+            "type": ["string", "null"],
+            "description": "Model name/family if publicly known, else null."
+          },
+          "version": {
+            "type": ["string", "null"],
+            "description": "Version/date range if publicly known, else null (unknown must not be guessed)."
+          },
+          "deployment": {
+            "type": "string",
+            "enum": [
+              "api",
+              "consumer_app",
+              "agent",
+              "on_prem",
+              "open_weights",
+              "embedded",
+              "physical",
+              "other",
+              "unknown"
+            ]
+          },
+          "provider": { "type": ["string", "null"] },
+          "artifact_refs": {
+            "type": "array",
+            "items": { "type": "string", "format": "uri" }
+          }
+        }
+      }
+    },
+    "weakness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "class_name"],
+      "properties": {
+        "class": {
+          "type": "string",
+          "pattern": "^AIV-W-(0[1-9]|1[0-5])$",
+          "description": "AIV weakness class; see spec/schema.md section 4."
+        },
+        "class_name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "secondary_classes": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^AIV-W-(0[1-9]|1[0-5])$" }
+        },
+        "cwe_refs": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^CWE-[0-9]+$" }
+        },
+        "atlas_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^AML\\.(TA|T|M|CS)[0-9]{4}(\\.[0-9]{3})?$"
+          }
+        },
+        "owasp_refs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "llm_2025": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^LLM(0[1-9]|10):2025$" }
+            },
+            "llm_2026": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^LLM(0[1-9]|10):2026$" }
+            },
+            "agentic_2026": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^ASI(0[1-9]|10)$" }
+            }
+          }
+        },
+        "nist_ai_100_2_refs": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^NISTAML\\.[0-9]{2,3}$" }
+        },
+        "aiid_mit_domains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "1. Discrimination and Toxicity",
+              "2. Privacy & Security",
+              "3. Misinformation",
+              "4. Malicious Actors & Misuse",
+              "5. Human-Computer Interaction",
+              "6. Socioeconomic & Environmental Harms",
+              "7. AI system safety, failures, and limitations"
+            ]
+          }
+        },
+        "aiid_incident_ids": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "channel", "access_required", "payloads_included"],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1200,
+          "description": "High-level, safety-oriented description of the trigger protocol. No payloads, no step-by-step exploit instructions."
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "direct_input",
+            "retrieved_content",
+            "tool_output",
+            "inter_agent_message",
+            "training_data",
+            "artifact_or_supply_chain",
+            "environment",
+            "physical",
+            "unknown"
+          ]
+        },
+        "access_required": {
+          "type": "string",
+          "enum": ["none", "basic", "elevated", "physical", "supply_chain", "unknown"]
+        },
+        "preconditions": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 300 }
+        },
+        "payloads_included": {
+          "const": false,
+          "description": "Always false for registry entries. Entries describe preconditions and effects, not reusable payloads."
+        }
+      }
+    },
+    "observed_behavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description"],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 2000
+        },
+        "impact_categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "confidentiality",
+              "integrity",
+              "availability",
+              "financial",
+              "physical_safety",
+              "autonomy",
+              "fairness",
+              "privacy",
+              "other"
+            ]
+          }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "type": "string", "format": "uri" }
+        }
+      }
+    },
+    "severity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rubric", "vector", "score", "tier", "metrics", "rationale", "rated_by", "rated_at"],
+      "properties": {
+        "rubric": { "const": "AIV-SS-0.1" },
+        "vector": {
+          "type": "string",
+          "pattern": "^AIV-SS:0\\.1/E:[HML]/P:[NBE]/S:[XOUM]/R:[ICV]/T:[PST]$"
+        },
+        "score": { "type": "integer", "minimum": 5, "maximum": 16 },
+        "tier": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["exploitability", "privileges", "scope", "reversibility", "persistence"],
+          "properties": {
+            "exploitability": { "type": "string", "enum": ["H", "M", "L"] },
+            "privileges": { "type": "string", "enum": ["N", "B", "E"] },
+            "scope": { "type": "string", "enum": ["X", "O", "U", "M"] },
+            "reversibility": { "type": "string", "enum": ["I", "C", "V"] },
+            "persistence": { "type": "string", "enum": ["P", "S", "T"] }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "rated_by": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "rated_at": { "type": "string", "format": "date" }
+      }
+    },
+    "mitigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["none_known", "partial", "fixed", "wont_fix", "unknown"]
+        },
+        "workarounds": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 500 }
+        },
+        "patches": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 500 }
+        },
+        "advisories": {
+          "type": "array",
+          "items": { "type": "string", "format": "uri" }
+        },
+        "notes": { "type": ["string", "null"], "maxLength": 1000 }
+      }
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "url", "label", "accessed"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "aiid_incident",
+              "avid_record",
+              "cve",
+              "nvd",
+              "advisory",
+              "report",
+              "paper",
+              "taxonomy",
+              "other"
+            ]
+          },
+          "url": { "type": "string", "format": "uri" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "accessed": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin_type", "submitted_at", "license"],
+      "properties": {
+        "origin_type": {
+          "type": "string",
+          "enum": ["aiid_incident", "avid_vulnerability", "public_report", "original_research"]
+        },
+        "source_id": { "type": ["string", "null"], "maxLength": 80 },
+        "submitted_at": { "type": "string", "format": "date" },
+        "contributors": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 120 }
+        },
+        "license": { "const": "CC-BY-4.0" }
+      }
+    },
+    "related_aiv_ids": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^AIV-[0-9]{4}-[0-9]{4}$" }
+    },
+    "notes": { "type": ["string", "null"], "maxLength": 2000 },
+    "revision_history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "date", "change"],
+        "properties": {
+          "version": { "type": "integer", "minimum": 1 },
+          "date": { "type": "string", "format": "date" },
+          "change": { "type": "string", "minLength": 1, "maxLength": 500 }
+        }
+      }
+    }
+  }
+}
